@@ -120,7 +120,8 @@ const Scene = (() => {
         col+=vec3(.16,.15,.125)*pow(max(dot(normalize(normalize(eye-world)+sun),n),0.),16.);
       }
       if(mode>.5 && mode<1.5)col=base;
-      col=mix(col,vec3(1.,.84,.62),flash);
+      if(flash<0.)col=mix(col,vec3(.10,.93,1.),-flash);
+      else col=mix(col,vec3(1.,.84,.62),flash);
       float haze=smoothstep(2.,95.,dist)*.83+.09*smoothstep(1.,20.,dist);
       col=mix(col,vec3(1.,.761,.557),haze);
       col+=(hash(gl_FragCoord.xy)-.5)*.025;
@@ -312,11 +313,12 @@ const Scene = (() => {
   gl.viewport(0,0,2048,2048);gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.enable(gl.DEPTH_TEST);gl.useProgram(shadow.p);bind(arena);gl.drawArrays(gl.TRIANGLES,0,arena.count);
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);
-  function buildDrone(){
+  function buildDrone(boss=false){
     // Ceramic shell, central optical array and two independent lift engines.
+    const shell=boss?0x34384a:white,trim=boss?0xd52039:orange;
     box(0,0,.04,1.48,.95,1.1,dark,.28);
-    box(0,.065,-.12,1.57,.88,.82,white,.24);
-    box(0,.24,-.35,1.33,.44,.43,orange,.12);
+    box(0,.065,-.12,1.57,.88,.82,shell,.24);
+    box(0,.24,-.35,1.33,.44,.43,trim,.12);
     box(0,.04,-.49,1.42,.62,.22,steel,.17);
     box(0,.04,-.57,1.31,.52,.18,black,.16);
     box(0,.048,-.666,1.04,.081,.028,0xff2607,.04,1);
@@ -335,9 +337,15 @@ const Scene = (() => {
       box(s*.63,.89,.48,.056,.061,.056,red,0,1);
       const x=s*1.37;
       box(x,.112,.013,.736,.925,1.03,dark,.146);
-      box(x,.205,.06,.79,.818,.77,white,.15);
-      box(x,.215,-.23,.813,.817,.216,orange,.15);
-      box(x,.18,-.414,.79,.72,.335,white,.163);
+      box(x,.205,.06,.79,.818,.77,shell,.15);
+      box(x,.215,-.23,.813,.817,.216,trim,.15);
+      box(x,.18,-.414,.79,.72,.335,shell,.163);
+      if(boss){
+        box(x,.56,-.09,.83,.28,1.13,trim,.09);
+        box(x,.57,-.66,.53,.052,.025,0xff6240,0,1);
+        box(s*.76,.14,-.12,.29,1.05,.82,shell,.08);
+        for(let i=-1;i<=1;i++)box(s*.76,.14+i*.2,-.55,.17,.07,.04,trim,.02,1);
+      }
       box(x,.194,-.59,.568,.441,.046,steel,.085);
       box(x,.194,-.618,.466,.36,.027,black,.063);
       for(let i=-1;i<2;i++)box(x,.18+i*.094,-.641,.352,.04,.04,i===1?red:steel,.01,i===1?1:0);
@@ -389,7 +397,7 @@ const Scene = (() => {
     for(let i=0;i<4;i++)box(-.073,-.015,.273+i*.039,.071,.085,.035,gunmetal,.018);
     return bake();
   }
-  const drone=buildDrone(),weapon=buildGun();
+  const drone=buildDrone(),warden=buildDrone(true),weapon=buildGun();
   box(0,0,0,1,1,1,orange,0,1);const spark=bake();
   function rotation(yaw=0,pitch=0,bank=0,scale=1){
     const x=[cos(yaw),0,-sin(yaw)],z=[sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch)];
@@ -423,7 +431,10 @@ const Scene = (() => {
     gl.disable(gl.DEPTH_TEST);gl.uniform1f(sky.time,time);bind(screen);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
     gl.enable(gl.DEPTH_TEST);opaque();gl.uniform1i(solid.hand,0);drawMesh(arena);
     const matrices=bots.map(b=>rotation(b.yaw,b.pitch,b.bank,b.size));
-    bots.forEach((b,i)=>drawMesh(drone,b.p,matrices[i],b.hit||0));
+    bots.forEach((b,i)=>{
+      const tint=b.stun?-.38-.13*sin(time*24):0;
+      drawMesh(b.boss?warden:drone,b.p,matrices[i],b.hit||tint);
+    });
     for(const piece of debris)drawMesh(spark,piece.p,rotation(time*6,piece.age,0,piece.size));
     sprites();gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
     for(const b of bots)billboard([b.p[0]+.44,.018,b.p[2]+.25],2.44*b.size,1.23*b.size,[.12,.047,.04,.55],true);
@@ -431,16 +442,19 @@ const Scene = (() => {
     bots.forEach((b,i)=>{
       const point=v=>local(matrices[i],b.p,v),s=b.size;
       const eye=point([0,.05,-.827]);
-      billboard(eye,s*.83,s*.83,[1,.061,.008,.99]);
-      billboard(eye,s*1.54,s*.07,[1,.09,.01,.94]);
+      const glow=b.stun?[.02,.93,1,1]:[1,.061,.008,.99];
+      billboard(eye,s*.83,s*.83,glow);
+      billboard(eye,s*1.54,s*.07,glow);
       if(b.charge)billboard(eye,s*1.34,s*1.34,[1,.41,.03,b.charge]);
       for(let side of [-1,1]){
+        if(b.enraged||b.stun)billboard(point([side*1.37,.24,-.69]),s*.95,s*.95,glow);
         const nozzle=point([side*1.37,-.68,0]);
         billboard(nozzle,s*.39,s*(.72+.13*sin(time*37+i)),[1,.39,.051,1]);
       }
     });
     for(const shot of shots){
-      billboard(shot.p,.68,.68,[1,.038,.01,1]);billboard(shot.p,.32,.32,[1,.77,.33,2]);
+      const size=shot.boss?.95:.68;
+      billboard(shot.p,size,size,shot.boss?[1,.01,.26,1]:[1,.038,.01,1]);billboard(shot.p,.32,.32,[1,.77,.33,2]);
       for(let i=1;i<=3;i++)billboard(add(shot.p,mul(shot.v,-.012*i)),.21,.21,[1,.11,.01,.92]);
     }
     opaque();

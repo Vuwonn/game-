@@ -11,11 +11,13 @@
 <div id="shade"></div>
 <div id="hud" hidden>
   <div id="wave"><strong id="waveText"></strong><div id="progress"></div><span id="remaining"></span></div>
-  <div id="points">SCORE <b id="score"></b></div>
+  <div id="boss" hidden><span id="bossName"></span><div class="track"><div></div></div></div>
+  <div id="points">SCORE <b id="score"></b><div id="combo" hidden><span id="chain"></span><div class="track"><div></div></div></div></div>
   <div id="health"><div><i>+</i> <b id="hp"></b></div><div id="bar"><div></div></div></div>
-  <div id="ammo"><small>AR-7 &nbsp; // &nbsp; AUTO</small><div><b id="rounds"></b> / 30</div></div>
+  <div id="ammo"><small>AR-7 &nbsp; // &nbsp; AUTO</small><div><b id="rounds"></b> / <span id="capacity"></span></div></div>
+  <div id="emp"><kbd>Q</kbd> EMP <span id="charge"></span><div class="track"><div></div></div></div>
   <canvas id="fx"></canvas>
-  <div id="notice"></div><div id="reload"></div><div id="tip"></div>
+  <div id="notice"></div><div id="feedback"></div><div id="reload"></div><div id="tip"></div>
   <button id="pause" aria-label="Pause">Ⅱ</button>
 </div>
 <main id="menu">
@@ -51,7 +53,8 @@
       </svg>
     </h1>
     <h1 id="stateTitle" hidden></h1>
-    <p id="description">Survive 5 waves of attack drones.</p>
+    <p id="description">Survive 5 waves and destroy the Warden.</p>
+    <div id="stats" hidden></div>
     <div class="actions">
       <button id="play"><svg viewBox="0 0 20 20"><path fill="currentColor" d="M3 1L18 10 3 19Z"/></svg><span>START GAME</span></button>
       <button id="back" hidden>MAIN MENU</button>
@@ -60,9 +63,17 @@
   <footer>
     <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span>
     <span><svg width="20" height="27" viewBox="0 0 20 27" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="18" height="25" rx="8"/><path d="M10 1V12M1 12H19"/><path fill="currentColor" d="M9 2Q2 2 2 11H9Z"/></svg>Aim &amp; fire</span>
-    <span><kbd>R</kbd> Reload</span><span><kbd>SPACE</kbd> Jump</span><span><kbd>SHIFT</kbd> Sprint</span><span><kbd>ESC</kbd> Pause</span>
+    <span><kbd>Q</kbd> EMP stun</span><span><kbd>R</kbd> Reload</span><span><kbd>SPACE</kbd> Jump</span><span><kbd>SHIFT</kbd> Sprint</span><span><kbd>ESC</kbd> Pause</span>
   </footer>
 </main>
+<div id="armory" role="dialog" aria-labelledby="upgradeTitle" hidden>
+  <section>
+    <div id="briefing"></div>
+    <h2 id="upgradeTitle">Choose an upgrade</h2>
+    <div id="offers"></div>
+    <div id="intel"></div>
+  </section>
+</div>
 <div id="error" hidden></div>
 <script src="scene.js"></script>
 <script src="game.js"></script>

@@ -26,6 +26,7 @@ h1{margin:2.2vh 0 0 -0.4vw;line-height:1}
 #title svg{display:block;filter:drop-shadow(0 5px 6px #130c0638)}
 #stateTitle{font-size:min(6vw,11vh);font-family:Impact,'Arial Black',sans-serif;font-style:italic;letter-spacing:-.02em;text-transform:uppercase}
 p{font-size:clamp(16px,1.48vw,32px);font-weight:500;margin:2.2vh 0 5vh;text-shadow:0 1px 5px #0008}
+#stats{max-width:min(88vw,46em);font-size:clamp(12px,1vw,20px);font-weight:700;color:var(--gold);margin:-2.5vh 0 3vh;line-height:1.7;text-shadow:0 1px 4px #000}
 .actions{gap:1.4vw}
 .actions button{height:clamp(52px,5vw,94px);font-size:clamp(15px,1.36vw,27px);letter-spacing:.07em;padding:0 1.7em}
 #play{position:relative;display:flex;align-items:center;justify-content:flex-start;gap:1em;color:#171a1e;background:var(--gold);border:0;min-width:14.2em;clip-path:polygon(0 0,100% 0,100% 75%,94% 100%,0 100%);overflow:hidden}
@@ -50,9 +51,31 @@ kbd+kbd{margin-left:-.48em}
 #ammo small{font-size:.62em;color:var(--gold)}#ammo.low b{color:var(--gold)}
 #bar{width:10em;background:#0a121ec9;height:.58em;transform:skew(-16deg);margin-top:.3em;box-shadow:0 2px 4px #0004}
 #bar div{height:100%;background:var(--gold);transition:width .12s}
-#notice{top:24%;font-size:1.7em}#reload{top:63%;color:var(--gold)}#tip{bottom:9%}
+#notice{top:27%;font-size:clamp(14px,2vw,40px)}#reload{top:63%;color:var(--gold)}#tip{bottom:19%;font-size:clamp(10px,1vw,20px);white-space:normal;width:90%}
+#emp,#boss,#feedback{position:absolute;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}
+#feedback{top:55%;color:#ffda75;font-size:.9em}
+#emp{bottom:5%;padding:.5em .85em;background:#091723bd;border-radius:4px;color:#83fff6;font-size:.9em}
+#emp kbd{margin-right:.25em}#charge{display:inline-block;width:4.5em}
+#emp.charging{color:#ddd}#emp .track{color:#69fff5}
+.track{height:.32em;margin-top:.4em;background:#0b1825a8;transform:skew(-16deg)}
+.track div{height:100%;background:currentColor;transform-origin:left}
+#points{text-align:right}#combo{font-size:.86em;margin-top:.45em;color:#ffda75}
+#boss{top:16%;font-size:.88em;width:min(30vw,26em)}#boss .track{color:#ff5534;height:.55em}
+#armory{position:fixed;inset:0;display:flex;overflow:auto;background:#071220dd;backdrop-filter:blur(5px);padding:5vh var(--pad)}
+#armory section{margin:auto;width:min(100%,960px)}
+#briefing{font-size:clamp(12px,1vw,18px);color:var(--gold);font-weight:800;letter-spacing:.15em}
+h2{font:italic 900 clamp(24px,4vw,60px)/1 Impact,'Arial Black',sans-serif;text-transform:uppercase;margin:.4em 0 .75em}
+#offers{display:grid;grid-template-columns:repeat(3,1fr);gap:1.3vw}
+#offers button{display:flex;flex-direction:column;align-items:start;text-align:left;gap:1em;background:#132435d9;padding:1.5em;border-top:3px solid var(--gold);font-size:clamp(13px,1.1vw,17px)}
+#offers button:hover,#offers button:focus-visible{background:#304256;border-color:var(--gold)}
+#offers kbd{background:var(--gold);color:#101c28;border:none;font-size:1em}
+#offers strong{font-size:1.35em;text-transform:uppercase}
+#offers span,#intel{line-height:1.5;color:#d6e3f0;font-weight:500}
+#intel{margin-top:1.5em;font-size:clamp(13px,1.1vw,18px)}
 #pause{position:absolute;left:4%;top:5%;font-size:1.1em;pointer-events:auto}
 #error{background:#101926;display:grid;place-items:center;padding:10vw;font-size:22px;text-align:center}
 @media(max-width:850px){footer{gap:12px}footer span{font-size:11px}#title{width:54vw}.actions button{height:46px;font-size:13px}}
 @media(max-height:520px){footer{bottom:3%;padding-top:1.5vh}p{margin:2vh 0 3vh}.actions button{height:40px}header{top:3%}}
 @media(orientation:portrait){#title{width:87vw}main{background:linear-gradient(0deg,#08121bef 10%,#09141a8c 55%,transparent 80%)}section{margin-top:24vh}#stateTitle{font-size:10vw}.actions button{padding:0 1em}#play{min-width:12em}}
+@media(max-width:650px){#offers{grid-template-columns:1fr;gap:10px}#offers button{display:grid;grid-template-columns:auto 1fr;padding:1em;gap:.3em 1em}#offers kbd{grid-row:span 2}#offers strong{font-size:1.15em}#bar{width:6em}#emp{font-size:.75em;padding:.4em}#hud{font-size:11px}#boss{width:54vw}#points{font-size:.85em}}
+@media(max-height:540px){#boss{top:4%;left:25%;width:23vw;font-size:.7em}#notice{top:25%}#emp{bottom:3%}#tip{bottom:23%}#stats{margin:-1vh 0 1.5vh}#feedback{top:57%}#reload{top:66%}}
