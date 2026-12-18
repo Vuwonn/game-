@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Dust Raid — Outpost 07</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="shade"></div>
+<div id="hud" hidden>
+  <div id="wave"><strong id="waveText"></strong><div id="progress"></div><span id="remaining"></span></div>
+  <div id="points">SCORE <b id="score"></b></div>
+  <div id="health"><div><i>+</i> <b id="hp"></b></div><div id="bar"><div></div></div></div>
+  <div id="ammo"><small>AR-7 &nbsp; // &nbsp; AUTO</small><div><b id="rounds"></b> / 30</div></div>
+  <canvas id="fx"></canvas>
+  <div id="notice"></div><div id="reload"></div><div id="tip"></div>
+  <button id="pause" aria-label="Pause">Ⅱ</button>
+</div>
+<main id="menu">
+  <header>
+    <div class="brand"><svg width="50" height="36" viewBox="0 0 60 40" fill="currentColor" aria-hidden="true">
+      <path d="M30 1 44 15 30 30 16 15ZM30 10 25 15 30 21 35 15Z" fill-rule="evenodd"/>
+      <path d="M0 6H18L13 12H5ZM60 6H42L47 12H55ZM7 16H13L30 34 47 16H53L30 40Z"/>
+    </svg>OUTPOST 07</div>
+    <div class="tools">
+      <button id="sound" title="Mute sound" aria-label="Mute sound"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z" fill="currentColor"/><path id="waves" d="M15 8Q19 12 15 16 M18 5Q25 12 18 19"/><path id="mute" d="M16 9L22 15M16 15L22 9"/></svg></button>
+      <button id="full" title="Fullscreen" aria-label="Toggle fullscreen"><svg viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></svg></button>
+    </div>
+  </header>
+  <section>
+    <div id="mode">SINGLE PLAYER</div>
+    <h1 id="title" aria-label="Dust Raid">
+      <svg viewBox="0 0 680 128" width="100%" aria-hidden="true">
+        <defs>
+          <mask id="wear"><rect width="680" height="128" fill="white"/><path id="scratches"/></mask>
+        </defs>
+        <g mask="url(#wear)"><g transform="translate(24 4) skewX(-11)" fill-rule="evenodd" fill="#fffdf3">
+          <path d="M0 0H57L75 18V100L55 120H0ZM28 24V96H42L47 91V29L42 24Z"/>
+          <path d="M83 0H111V91L116 96H126L131 91V0H159V102L141 120H101L83 102Z"/>
+          <path d="M185 0H242V25H200L195 30V44L241 61V102L223 120H167V95H208L213 90V78L167 61V18Z"/>
+          <path d="M247 0H323V25H299V120H271V25H247Z"/>
+          <g fill="#ffbf30">
+            <path d="M350 0H408L426 18V61L411 76L430 120H399L382 79H378V120H350ZM378 24V55H393L398 50V29L393 24Z"/>
+            <path d="M433 120L454 0H499L520 120H491L488 98H464L461 120ZM467 75H485L476 16Z"/>
+            <path d="M526 0H554V120H526Z"/>
+            <path d="M563 0H620L638 18V100L618 120H563ZM591 24V96H605L610 91V29L605 24Z"/>
+          </g>
+        </g></g>
+      </svg>
+    </h1>
+    <h1 id="stateTitle" hidden></h1>
+    <p id="description">Survive 5 waves of attack drones.</p>
+    <div class="actions">
+      <button id="play"><svg viewBox="0 0 20 20"><path fill="currentColor" d="M3 1L18 10 3 19Z"/></svg><span>START GAME</span></button>
+      <button id="back" hidden>MAIN MENU</button>
+    </div>
+  </section>
+  <footer>
+    <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</span>
+    <span><svg width="20" height="27" viewBox="0 0 20 27" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="18" height="25" rx="8"/><path d="M10 1V12M1 12H19"/><path fill="currentColor" d="M9 2Q2 2 2 11H9Z"/></svg>Aim &amp; fire</span>
+    <span><kbd>R</kbd> Reload</span><span><kbd>SPACE</kbd> Jump</span><span><kbd>SHIFT</kbd> Sprint</span><span><kbd>ESC</kbd> Pause</span>
+  </footer>
+</main>
+<div id="error" hidden></div>
+<script src="scene.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
