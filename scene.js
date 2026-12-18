@@ -398,6 +398,64 @@ const Scene = (() => {
     return bake();
   }
   const drone=buildDrone(),warden=buildDrone(true),weapon=buildGun();
+  const violet=0xc152ff;
+  function buildCore(radius){
+    pipe([0,0,.58],[0,0,-.32],radius*.76,0x272039,10,radius);
+    pipe([0,0,-.33],[0,0,-.56],radius,steel,10,radius*.77);
+    pipe([0,0,-.57],[0,0,-.64],radius*.73,black,10,radius*.66);
+    pipe([0,0,-.65],[0,0,-.75],.30,violet,12,.23,1);
+    pipe([0,0,-.76],[0,0,-.79],.16,0xffefc9,10,.12,1);
+    for(let i=0;i<8;i++){
+      const a=i*PI/4,x=cos(a),y=sin(a);
+      pipe([x*radius,y*radius,.23],[x*radius,y*radius,-.58],radius*.24,dark,6);
+      pipe([x*radius,y*radius,-.59],[x*radius,y*radius,-.62],radius*.14,violet,6,radius*.1,1);
+    }
+    return bake();
+  }
+  const eclipse=buildCore(.86),node=buildCore(.58);
+  for(let i=0;i<12;i++){
+    const a=i*PI/6,x=cos(a),y=sin(a);
+    pipe([x*.88,y*.88,0],[x*1.22,y*1.22,0],.2,0x553879,6,.13);
+    pipe([x*1.22,y*1.22,0],[x*1.37,y*1.37,0],.13,violet,6,.04,1);
+  }
+  const crown=bake();
+  for(let i=0;i<48;i++){
+    const a=i*tau/48,b=a+tau/48;
+    pipe([cos(a),0,sin(a)],[cos(b),0,sin(b)],.018,0xff357f,5,.018,1);
+  }
+  const danger=bake();
+  pipe([0,0,0],[0,12,0],.27,0xffddff,12,.31,1);
+  const beam=bake();
+  // Outpost ranger: separate boots and upper assembly pivot at the hips and shoulders.
+  box(0,1.1,0,.51,.59,.34,dark,.09);
+  box(0,1.24,0,.56,.37,.38,0xae6333,.07);
+  box(0,.94,0,.55,.12,.39,black,.03);
+  box(0,1.2,-.22,.4,.47,.2,steel,.06);
+  box(0,1.2,-.326,.32,.34,.03,dark,.045);
+  for(let i=-1;i<=1;i++)box(0,1.23+i*.053,-.345,.21,.023,.015,i===1?0x56fff1:steel,0,i===1?1:0);
+  for(const side of [-1,1]){
+    box(side*.236,1.23,-.19,.061,.38,.08,gold,.015);
+    box(side*.28,.95,0,.12,.19,.23,0x665544,.028);
+  }
+  const suit=bake();
+  box(0,-.22,0,.2,.44,.24,dark,.048);
+  box(0,-.4,.064,.19,.19,.22,steel,.04);
+  box(0,-.57,-.018,.18,.34,.21,0x54493b,.032);
+  box(0,-.744,.046,.215,.166,.327,black,.027);
+  const leg=bake();
+  box(0,.202,0,.355,.354,.369,steel,.084);
+  box(0,.247,0,.38,.236,.39,0xe59621,.076);
+  box(0,.225,.116,.39,.152,.239,black,.056);
+  box(0,.216,.236,.28,.038,.01,0x72ffed,0,1);
+  box(0,.18,-.19,.246,.094,.045,dark,.016);
+  for(const s of [-1,1]){
+    box(s*.307,-.019,.015,.184,.235,.29,steel,.06);
+    box(s*.327,.02,.02,.18,.143,.32,gold,.039);
+    const elbow=[s*.32,-.19,.18];
+    pipe([s*.3,0,0],elbow,.096,dark);
+    pipe(elbow,[s>0?.19:.09,-.067,s>0?.32:.56],.082,0x665544);
+  }
+  const shoulders=bake();
   box(0,0,0,1,1,1,orange,0,1);const spark=bake();
   function rotation(yaw=0,pitch=0,bank=0,scale=1){
     const x=[cos(yaw),0,-sin(yaw)],z=[sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch)];
@@ -420,7 +478,18 @@ const Scene = (() => {
     gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
   }
   function opaque(){gl.disable(gl.BLEND);gl.depthMask(true);gl.useProgram(solid.p);}
-  function draw(cam,bots,shots,debris,time,gun){
+  function drawRanger(actor,gun){
+    const {p,yaw,pitch,stride}=actor,body=rotation(yaw);
+    drawMesh(suit,p,body);
+    for(const side of [-1,1])drawMesh(leg,local(body,p,[side*.135,.827,0]),rotation(yaw,side*stride));
+    const aim=rotation(yaw,pitch*.77-.33*gun.reload),pivot=add(p,[0,1.413+gun.bobY,0]);
+    drawMesh(shoulders,pivot,aim);
+    const grip=local(aim,pivot,[.19,.027,.319-.05*gun.kick]);
+    const rifle=rotation(yaw,pitch-.33*gun.reload+.055*gun.kick,gun.reload*.46,.82);
+    drawMesh(weapon,grip,rifle,gun.flash*.13);
+    return local(rifle,grip,[0,.067,.78]);
+  }
+  function draw(cam,bots,shots,debris,time,gun,actor,strike){
     const ratio=canvas.width/canvas.height,lens=[cam.fov*ratio,cam.fov];
     const basis=rotation(cam.yaw,cam.pitch);
     gl.viewport(0,0,canvas.width,canvas.height);gl.clear(gl.DEPTH_BUFFER_BIT);
@@ -430,18 +499,41 @@ const Scene = (() => {
     }
     gl.disable(gl.DEPTH_TEST);gl.uniform1f(sky.time,time);bind(screen);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
     gl.enable(gl.DEPTH_TEST);opaque();gl.uniform1i(solid.hand,0);drawMesh(arena);
+    const muzzle=actor&&drawRanger(actor,gun);
+    if(strike){
+      drawMesh(danger,strike.p,rotation(0,0,0,strike.radius));
+      if(strike.time<=0)drawMesh(beam,strike.p);
+    }
     const matrices=bots.map(b=>rotation(b.yaw,b.pitch,b.bank,b.size));
     bots.forEach((b,i)=>{
       const tint=b.stun?-.38-.13*sin(time*24):0;
-      drawMesh(b.boss?warden:drone,b.p,matrices[i],b.hit||tint);
+      const mesh=b.eclipse?eclipse:b.generator?node:b.boss?warden:drone;
+      drawMesh(mesh,b.p,matrices[i],b.hit||tint);
+      if(b.eclipse)drawMesh(crown,b.p,rotation(b.yaw,b.pitch,time*(b.enraged?2:.7),b.size),tint);
     });
     for(const piece of debris)drawMesh(spark,piece.p,rotation(time*6,piece.age,0,piece.size));
     sprites();gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+    if(actor)billboard([actor.p[0],.018,actor.p[2]],.67,.55,[.12,.047,.04,.67],true);
     for(const b of bots)billboard([b.p[0]+.44,.018,b.p[2]+.25],2.44*b.size,1.23*b.size,[.12,.047,.04,.55],true);
     gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
+    if(actor&&gun.flash)billboard(muzzle,.45,.45,[1,.57,.06,gun.flash]);
+    if(strike){
+      const r=strike.radius;
+      billboard(strike.p,r,r,[1,.03,.22,strike.time>0?.38+.2*sin(time*20):1],true);
+      if(strike.time<=0)billboard(add(strike.p,[0,2,0]),3,8,[1,.06,.67,1.5]);
+    }
     bots.forEach((b,i)=>{
       const point=v=>local(matrices[i],b.p,v),s=b.size;
       const eye=point([0,.05,-.827]);
+      if(b.generator||b.eclipse){
+        const shield=b.eclipse&&bots.some(other=>other.generator);
+        const color=b.stun?[0,1,1,1]:b.enraged?[1,.03,.17,1]:[.65,.04,1,1];
+        billboard(eye,s*1.4,s*1.4,color);
+        billboard(eye,s*2.6,s*.1,color);
+        if(shield)billboard(point([0,0,-1]),s*2.25,s*2.25,[.4,.01,.9,.75]);
+        if(b.charge)billboard(eye,s,s,[1,.2,.06,b.charge]);
+        return;
+      }
       const glow=b.stun?[.02,.93,1,1]:[1,.061,.008,.99];
       billboard(eye,s*.83,s*.83,glow);
       billboard(eye,s*1.54,s*.07,glow);
@@ -458,11 +550,11 @@ const Scene = (() => {
       for(let i=1;i<=3;i++)billboard(add(shot.p,mul(shot.v,-.012*i)),.21,.21,[1,.11,.01,.92]);
     }
     opaque();
-    if(gun){
+    if(gun&&!actor){
       gl.clear(gl.DEPTH_BUFFER_BIT);gl.uniform1i(solid.hand,1);
-      const amount=gun.reload;
-      const p=local(basis,cam.p,[.208+gun.bobX-.066*amount,-.38+gun.bobY-.163*amount,.57-gun.kick*.039]);
-      const tilt=rotation(-.137,.115+gun.kick*.054-.33*amount,.66*amount);
+      const amount=gun.reload,hip=1-gun.zoom;
+      const p=local(basis,cam.p,[(.208+gun.bobX)*hip-.066*amount,-.25+(-.13+gun.bobY)*hip-.163*amount,.57-gun.kick*.039]);
+      const tilt=rotation(-.137*hip,.115*hip+gun.kick*.054-.33*amount,.66*amount);
       const m=[0,3,6].flatMap(i=>local(basis,zero,tilt.slice(i,i+3)));
       drawMesh(weapon,p,m,gun.flash*.13);
       if(gun.flash){
